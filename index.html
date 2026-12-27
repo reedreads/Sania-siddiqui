@@ -55,6 +55,18 @@ section[data-page]>:nth-child(n+4){animation-delay:.54s!important}
 @keyframes grow{from{opacity:0;transform:scaleY(.2)}}
 @keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(3deg)}70%{transform:rotate(-2deg)}}
 @keyframes drift{15%{opacity:.35}80%{opacity:.2}100%{transform:translate(50px,-105vh);opacity:0}}
+.piece{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 1.25rem;margin-bottom:.75rem}
+.piece summary{cursor:pointer;padding-block:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.piece summary::-webkit-details-marker{display:none}
+.piece summary::after{content:"+";font:500 1.6rem var(--display);color:var(--blue)}
+.piece[open] summary::after{content:"\2212"}
+.piece summary:focus-visible{outline:2px solid var(--blue)}
+.piece summary strong{display:block;font:500 1.3rem/1.3 var(--display);color:var(--blue)}
+.piece summary small{color:var(--muted)}
+.search{display:block;box-sizing:border-box;width:100%;margin:1rem 0;padding:.75rem 1rem;font:400 1rem var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:99px}
+.search:focus-visible{outline:2px solid var(--blue)}
+.results a{display:block;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.none{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -78,7 +90,18 @@ section[data-page]>:nth-child(n+4){animation-delay:.54s!important}
 </div>
 </section>
 <section data-page="articles" hidden><h1>Articles</h1><p class="lead">Ideas and topics, explained and argued.</p><p class="empty">No articles yet. The first one is on its way.</p></section>
-<section data-page="books" hidden><h1>Book summaries</h1><p class="lead">The main points of what I read, and what I took from it.</p><p class="empty">No summaries yet. The first book is on its way.</p></section>
+<section data-page="books" hidden><h1>Book summaries</h1><p class="lead">The main points of what I read, and what I took from it.</p><!-- one details.piece per summary, newest first -->
+<details class="piece">
+<summary><span><strong>The Metamorphosis</strong><small>Franz Kafka</small></span></summary>
+<p><em>First published in 1915. This summary gives away the ending.</em></p>
+<p>Gregor Samsa wakes up one morning as a giant insect, and his first real worry is that he has missed his train.</p>
+<p>That is the strangest and saddest thing about this small book. Gregor is a travelling salesman who hates his job but keeps at it, because his parents owe his boss money and the whole household lives on his wages. He has a quiet dream of paying for his younger sister, Grete, to study the violin. So even with a hard shell for a back and a crowd of thin legs he cannot control, he is still thinking about work. When his manager arrives to ask why he is late, Gregor struggles to open the door and explain himself. What comes out no longer sounds human. The manager flees, and Gregor's father drives him back into his room.</p>
+<p>At first Grete takes care of him. She brings him food, learns what he can still eat and cleans his room. Gregor hides under the sofa so that she will not have to see him. When she and their mother begin clearing out his furniture to give him space to crawl, he clings to a framed picture on the wall, as if holding on to the last proof that a person lived there. Later his father bombards him with apples. One lodges in his back and stays there, rotting.</p>
+<p>Meanwhile the family he supported discovers that it can manage without him. His father, mother and sister all find work, and they take in three lodgers. One evening Grete plays the violin, and Gregor, drawn by the music, creeps out to listen. The lodgers see him and give notice. It is Grete, the one who once fed him, who says that they have to get rid of it. She no longer calls him her brother.</p>
+<p>Gregor goes back to his room, thinks of his family with tenderness, and dies before morning. Their grief is brief. They take the day off, ride a tram out into the sunshine and talk hopefully about the future. His parents notice that Grete has grown into a young woman.</p>
+<h2>What stays with me</h2>
+<p>Kafka never explains why Gregor changes, and I don't think he needs to. The insect is frightening, but the colder horror is how quickly love wears thin when someone stops being useful. It is also hard to call the family monsters. They are tired, ashamed and scared, which is exactly why the story hurts. It left me asking who I would still be to the people around me if I could give them nothing, and how patient I would be if it were one of them.</p>
+</details></section>
 <section data-page="writing" hidden><h1>Writing</h1><p class="lead">Personal pieces and everything that fits nowhere else.</p><p class="empty">Nothing here yet. Check back soon.</p></section>
 <section data-page="about" hidden><h1>About</h1>
 <p class="lead">Hi, I'm Sania. I'm a student, and Reeds is the home for my writing.</p>
@@ -104,6 +127,33 @@ function show(){
  scrollTo(0,0);
 }
 addEventListener('hashchange',show);show();
+
+/* search: home looks through every piece, other pages filter their own */
+['home','articles','books','writing'].forEach(id=>{
+ const page=document.querySelector('[data-page="'+id+'"]');
+ const input=document.createElement('input');
+ input.type='search';input.className='search';input.id='search-'+id;
+ input.placeholder=id==='home'?'Search everything':'Search this section';
+ input.setAttribute('aria-label',input.placeholder);
+ const out=document.createElement('div');out.className='results';out.setAttribute('aria-live','polite');
+ page.querySelector('.lead').after(input,out);
+ input.addEventListener('input',()=>{
+  const q=input.value.trim().toLowerCase();
+  const pieces=[...(id==='home'?document:page).querySelectorAll('.piece')];
+  const hits=pieces.filter(p=>p.textContent.toLowerCase().includes(q));
+  out.textContent='';
+  if(id==='home'){
+   if(q)hits.forEach(p=>{
+    const target=p.closest('[data-page]').dataset.page;
+    const a=document.createElement('a');a.href='#'+target;
+    a.textContent=p.querySelector('summary strong').textContent;
+    a.addEventListener('click',()=>{const s=document.getElementById('search-'+target);s.value='';s.dispatchEvent(new Event('input'));p.open=true;setTimeout(()=>p.scrollIntoView(),50)});
+    out.append(a);
+   });
+  }else pieces.forEach(p=>p.hidden=!hits.includes(p));
+  if(q&&!hits.length){const n=document.createElement('p');n.className='none';n.textContent='No matches. Try another word.';out.append(n)}
+ });
+});
 </script>
 </body>
 </html>
