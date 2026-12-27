@@ -35,9 +35,30 @@ p{max-width:62ch}
 .shelves strong{display:block;font:500 1.3rem var(--display);color:var(--blue)}
 .empty{border:1px dashed var(--line);border-radius:6px;padding:1.5rem;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding-block:1.5rem;font-size:.9rem;color:var(--muted)}
+/* cinematic motion, only for viewers who allow it */
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+header,main,footer{position:relative;z-index:1}
+.sky i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.sky i{animation:drift linear infinite}
+section[data-page]:not([hidden])>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) backwards}
+section[data-page]>:nth-child(2){animation-delay:.18s!important}
+section[data-page]>:nth-child(3){animation-delay:.36s!important}
+section[data-page]>:nth-child(n+4){animation-delay:.54s!important}
+.hero h1{animation:focus 1.8s ease-out backwards}
+.bed{transform-origin:bottom center;animation:grow 1.8s ease-out backwards,sway 6s 1.8s ease-in-out infinite}
+.shelves a{transition:transform .35s,border-color .35s}
+.shelves a:hover{transform:translateY(-4px)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes focus{from{opacity:0;filter:blur(14px);letter-spacing:.12em}}
+@keyframes grow{from{opacity:0;transform:scaleY(.2)}}
+@keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(3deg)}70%{transform:rotate(-2deg)}}
+@keyframes drift{15%{opacity:.35}80%{opacity:.2}100%{transform:translate(50px,-105vh);opacity:0}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><i style="left:8%;animation-duration:14s"></i><i style="left:23%;animation-duration:19s;animation-delay:3s"></i><i style="left:41%;animation-duration:16s;animation-delay:7s"></i><i style="left:58%;animation-duration:22s;animation-delay:1s"></i><i style="left:72%;animation-duration:15s;animation-delay:9s"></i><i style="left:89%;animation-duration:18s;animation-delay:5s"></i></div>
 <header><nav class="wrap" aria-label="Pages">
 <a href="#home">Home</a><a href="#articles">Articles</a><a href="#books">Book summaries</a><a href="#writing">Writing</a><a href="#about">About</a><a href="#contact">Contact</a>
 </nav></header>
